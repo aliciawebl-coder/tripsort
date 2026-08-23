@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TripSort" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <title>TripSort – Reise-Organizer</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;
+      --brand:#0f172a;--soft:#eef2ff;--danger:#b91c1c;--ok:#166534;
+      --shadow:0 12px 32px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:860px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 92px)}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 14px;position:sticky;top:0;background:rgba(246,247,251,.92);backdrop-filter:blur(14px);z-index:10}
+    .brand h1{font-size:24px;line-height:1;margin:0}.brand p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .iconbtn{border:1px solid var(--line);background:var(--card);border-radius:14px;min-width:44px;height:44px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+    .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .field,.select{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px}
+    .search{grid-column:1/-1}
+    .summary{display:flex;gap:8px;overflow:auto;padding:2px 0 10px;scrollbar-width:none}
+    .chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 11px;font-size:13px}
+    .chip.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .empty{background:#fff;border:1px dashed #cbd5e1;border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+    .day{margin:18px 0 8px;font-size:13px;font-weight:750;color:#475569;text-transform:uppercase;letter-spacing:.05em}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(15,23,42,.035)}
+    .cardtop{display:flex;gap:12px;align-items:flex-start}.badge{font-size:22px;width:42px;height:42px;border-radius:14px;background:var(--soft);display:grid;place-items:center;flex:0 0 auto}
+    .card h3{font-size:17px;margin:0 0 4px}.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}.meta span:not(:last-child)::after{content:"·";margin-left:6px}
+    .note{margin:10px 0 0;color:#374151;font-size:14px;white-space:pre-wrap}
+    .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.smallbtn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 10px;font-size:13px}
+    .smallbtn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .smallbtn.danger{color:var(--danger)}
+    .fab{position:fixed;right:max(18px,calc((100vw - 860px)/2 + 18px));bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:25;border:0;background:var(--brand);color:#fff;border-radius:999px;padding:15px 18px;font-weight:750;box-shadow:0 16px 40px rgba(15,23,42,.3)}
+    dialog{border:0;border-radius:22px;padding:0;width:min(720px,calc(100vw - 20px));max-height:90vh;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+    dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
+    .modal{padding:18px;overflow:auto;max-height:90vh}.modalhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.modalhead h2{margin:0;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+    label{display:block;font-size:12px;color:#475569;font-weight:700;margin:0 0 5px}.req::after{content:" *";color:#dc2626}
+    textarea{min-height:92px;resize:vertical}
+    .filebox{border:1px dashed #cbd5e1;background:#f8fafc;border-radius:14px;padding:12px}
+    .filelist{margin-top:8px;display:flex;flex-direction:column;gap:6px}.fileitem{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+    .footerBtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+    .primary{background:var(--brand);color:#fff;border:1px solid var(--brand);border-radius:12px;padding:11px 14px;font-weight:700}
+    .secondary{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+    .settingsGroup{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+    .hint{font-size:12px;color:var(--muted);line-height:1.45}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 88px);background:#111827;color:#fff;padding:10px 14px;border-radius:12px;z-index:100;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;font-size:13px}.toast.show{opacity:1}
+    @media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.toolbar{grid-template-columns:1fr}.search{grid-column:auto}.card{border-radius:16px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><h1>TripSort</h1><p>Deine Reise, chronologisch sortiert.</p></div>
+      <button class="iconbtn" id="settingsBtn" aria-label="Einstellungen">⚙️</button>
+    </header>
+
+    <div class="toolbar">
+      <input class="field search" id="search" placeholder="Suchen: Hanoi, Hostel, Buchungsnummer …" />
+      <select class="select" id="countryFilter"><option value="">Alle Länder</option></select>
+      <select class="select" id="placeFilter"><option value="">Alle Orte</option></select>
+    </div>
+
+    <div class="summary" id="categoryChips"></div>
+    <main id="timeline"></main>
+  </div>
+
+  <button class="fab" id="addBtn">＋ Eintrag</button>
+
+  <dialog id="entryDialog">
+    <form method="dialog" class="modal" id="entryForm">
+      <div class="modalhead">
+        <h2 id="entryDialogTitle">Neuer Eintrag</h2>
+        <button class="iconbtn" value="cancel" type="button" id="closeEntry">✕</button>
+      </div>
+      <input type="hidden" id="entryId" />
+      <div class="grid">
+        <div class="full"><label class="req">Titel</label><input class="field" id="title" required placeholder="z. B. Nachtzug nach Da Nang" /></div>
+        <div><label class="req">Datum</label><input class="field" id="date" type="date" required /></div>
+        <div><label>Uhrzeit</label><input class="field" id="time" type="time" /></div>
+        <div><label>Land</label><input class="field" id="country" placeholder="Vietnam" /></div>
+        <div><label>Stadt / Ort</label><input class="field" id="place" placeholder="Hanoi" /></div>
+        <div><label class="req">Kategorie</label><select class="select" id="category" required></select></div>
+        <div><label>Buchungsnummer</label><input class="field" id="booking" placeholder="ABC123" /></div>
+        <div class="full"><label>Link</label><input class="field" id="link" type="url" inputmode="url" placeholder="https://…" /></div>
+        <div class="full"><label>Notiz / freier Text</label><textarea class="field" id="notes" placeholder="Gate, Check-in-Hinweis, Treffpunkt, Adresse …"></textarea></div>
+        <div class="full">
+          <label>PDFs, Bilder oder QR-Code-Bilder</label>
+          <div class="filebox">
+            <input id="files" type="file" multiple accept="image/*,.pdf,application/pdf" />
+            <div class="hint">Dateien werden lokal auf diesem Gerät gespeichert. Für wichtige Unterlagen regelmäßig ein Backup exportieren.</div>
+            <div class="filelist" id="selectedFiles"></div>
+          </div>
+        </div>
+      </div>
+      <div class="footerBtns">
+        <button class="secondary" type="button" id="cancelEntry">Abbrechen</button>
+        <button class="primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <div class="modal">
+      <div class="modalhead"><h2>Einstellungen & Backup</h2><button class="iconbtn" id="closeSettings">✕</button></div>
+      <p class="hint">TripSort speichert deine Einträge im Browser auf diesem Gerät. Ein Export enthält auch Anhänge und kann später wieder importiert werden.</p>
+      <div class="settingsGroup">
+        <div class="footerBtns" style="justify-content:flex-start;flex-wrap:wrap">
+          <button class="primary" id="exportBtn">Backup exportieren</button>
+          <label class="secondary" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:0">Backup importieren<input id="importFile" type="file" accept=".json,application/json" hidden /></label>
+        </div>
+      </div>
+      <div class="settingsGroup">
+        <h3 style="margin:0 0 6px;font-size:15px">Zum iPhone-Home-Bildschirm</h3>
+        <p class="hint">Wenn die App über HTTPS gehostet ist: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Danach startet sie fast wie eine normale App.</p>
+      </div>
+      <div class="settingsGroup">
+        <button class="secondary" id="clearBtn" style="color:#b91c1c">Alle lokalen Daten löschen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = [
+  ["flight","✈️","Flug"],["bus","🚌","Bus"],["train","🚆","Zug"],["minivan","🚐","Minivan"],
+  ["taxi","🚕","Taxi"],["driver","🚗","Privater Driver"],["ferry","⛴️","Fähre"],
+  ["accommodation","🛏️","Unterkunft"],["visa","🛂","Visa / Einreise"],
+  ["activity","🎟️","Aktivität"],["insurance","🩺","Versicherung"],["other","📌","Sonstiges"]
+];
+const DB_NAME="tripsort-db", STORE="entries";
+let db, entries=[], pendingFiles=[], retainedFileIds=[];
+const $ = s => document.querySelector(s);
+const els = {
+  timeline:$("#timeline"), categoryChips:$("#categoryChips"), search:$("#search"),
+  countryFilter:$("#countryFilter"), placeFilter:$("#placeFilter"), entryDialog:$("#entryDialog"),
+  settingsDialog:$("#settingsDialog"), form:$("#entryForm"), files:$("#files"), selectedFiles:$("#selectedFiles"),
+  toast:$("#toast")
+};
+
+function toast(msg){els.toast.textContent=msg;els.toast.classList.add("show");setTimeout(()=>els.toast.classList.remove("show"),2200)}
+function esc(s=""){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function catInfo(id){return CATEGORIES.find(c=>c[0]===id)||["other","📌","Sonstiges"]}
+function uuid(){return crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random().toString(16).slice(2)}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE,{keyPath:"id"})};
+    req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error);
+  });
+}
+function tx(mode="readonly"){return db.transaction(STORE,mode).objectStore(STORE)}
+function getAll(){return new Promise((res,rej)=>{const r=tx().getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function putEntry(e){return new Promise((res,rej)=>{const r=tx("readwrite").put(e);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function deleteEntry(id){return new Promise((res,rej)=>{const r=tx("readwrite").delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function clearEntries(){return new Promise((res,rej)=>{const r=tx("readwrite").clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+
+function formatDateKey(e){return `${e.date||"9999-12-31"}T${e.time||"23:59"}`}
+function fmtDay(date){
+  if(!date) return "Ohne Datum";
+  const d=new Date(date+"T12:00:00");
+  return new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).format(d);
+}
+function refreshFilters(){
+  const curC=els.countryFilter.value, curP=els.placeFilter.value;
+  const countries=[...new Set(entries.map(e=>e.country).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  const places=[...new Set(entries.filter(e=>!curC||e.country===curC).map(e=>e.place).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+  els.countryFilter.innerHTML='<option value="">Alle Länder</option>'+countries.map(x=>`<option ${x===curC?"selected":""}>${esc(x)}</option>`).join("");
+  els.placeFilter.innerHTML='<option value="">Alle Orte</option>'+places.map(x=>`<option ${x===curP?"selected":""}>${esc(x)}</option>`).join("");
+}
+let activeCategory="";
+function renderChips(){
+  const counts={}; entries.forEach(e=>counts[e.category]=(counts[e.category]||0)+1);
+  els.categoryChips.innerHTML=`<button class="chip ${activeCategory===""?"active":""}" data-cat="">Alle (${entries.length})</button>`+
+    CATEGORIES.filter(c=>counts[c[0]]).map(c=>`<button class="chip ${activeCategory===c[0]?"active":""}" data-cat="${c[0]}">${c[1]} ${esc(c[2])} (${counts[c[0]]})</button>`).join("");
+  els.categoryChips.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;render()});
+}
+function render(){
+  refreshFilters();renderChips();
+  const q=els.search.value.trim().toLowerCase(), cf=els.countryFilter.value, pf=els.placeFilter.value;
+  let list=entries.filter(e=>
+    (!cf||e.country===cf)&&(!pf||e.place===pf)&&(!activeCategory||e.category===activeCategory)&&
+    (!q||[e.title,e.country,e.place,e.booking,e.notes,catInfo(e.category)[2]].join(" ").toLowerCase().includes(q))
+  ).sort((a,b)=>formatDateKey(a).localeCompare(formatDateKey(b)));
+  if(!list.length){els.timeline.innerHTML=`<div class="empty"><strong>Noch nichts hier.</strong><br><br>Tippe auf „＋ Eintrag“, um deine erste Buchung oder dein erstes Reisedokument zu speichern.</div>`;return}
+  let html="",last="";
+  for(const e of list){
+    if(e.date!==last){last=e.date;html+=`<div class="day">${esc(fmtDay(e.date))}</div>`}
+    const c=catInfo(e.category);
+    const location=[e.place,e.country].filter(Boolean).join(", ");
+    html+=`<article class="card">
+      <div class="cardtop">
+        <div class="badge">${c[1]}</div>
+        <div style="min-width:0;flex:1">
+          <h3>${esc(e.title)}</h3>
+          <div class="meta">
+            ${e.time?`<span>${esc(e.time)} Uhr</span>`:""}
+            <span>${esc(c[2])}</span>
+            ${location?`<span>${esc(location)}</span>`:""}
+            ${e.booking?`<span># ${esc(e.booking)}</span>`:""}
+          </div>
+        </div>
+      </div>
+      ${e.notes?`<div class="note">${esc(e.notes)}</div>`:""}
+      <div class="actions">
+        ${e.link?`<button class="smallbtn primary" data-open="${esc(e.id)}">Link öffnen</button>`:""}
+        ${(e.files||[]).map((f,i)=>`<button class="smallbtn" data-file="${esc(e.id)}" data-index="${i}">${f.type==="application/pdf"?"📄":"🖼️"} ${esc(f.name)}</button>`).join("")}
+        <button class="smallbtn" data-edit="${esc(e.id)}">Bearbeiten</button>
+        <button class="smallbtn danger" data-delete="${esc(e.id)}">Löschen</button>
+      </div>
+    </article>`;
+  }
+  els.timeline.innerHTML=html;
+  els.timeline.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const e=entries.find(x=>x.id===b.dataset.open);if(e?.link) window.open(e.link,"_blank","noopener")});
+  els.timeline.querySelectorAll("[data-file]").forEach(b=>b.onclick=()=>openAttachment(b.dataset.file,Number(b.dataset.index)));
+  els.timeline.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEntry(entries.find(x=>x.id===b.dataset.edit)));
+  els.timeline.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeOne(b.dataset.delete));
+}
+async function openAttachment(id,index){
+  const e=entries.find(x=>x.id===id), f=e?.files?.[index]; if(!f) return;
+  const blob=new Blob([f.data],{type:f.type||"application/octet-stream"}); const url=URL.createObjectURL(blob);
+  window.open(url,"_blank"); setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function listPending(){
+  els.selectedFiles.innerHTML=[
+    ...retainedFileIds.map((x,i)=>`<div class="fileitem"><span>Gespeichert: ${esc(x.name)}</span><button type="button" class="smallbtn danger" data-ret="${i}">Entfernen</button></div>`),
+    ...pendingFiles.map((f,i)=>`<div class="fileitem"><span>Neu: ${esc(f.name)}</span><button type="button" class="smallbtn danger" data-pend="${i}">Entfernen</button></div>`)
+  ].join("");
+  els.selectedFiles.querySelectorAll("[data-ret]").forEach(b=>b.onclick=()=>{retainedFileIds.splice(Number(b.dataset.ret),1);listPending()});
+  els.selectedFiles.querySelectorAll("[data-pend]").forEach(b=>b.onclick=()=>{pendingFiles.splice(Number(b.dataset.pend),1);listPending()});
+}
+function openEntry(e=null){
+  els.form.reset();pendingFiles=[];retainedFileIds=[];
+  $("#entryDialogTitle").textContent=e?"Eintrag bearbeiten":"Neuer Eintrag";
+  $("#entryId").value=e?.id||"";
+  $("#title").value=e?.title||"";$("#date").value=e?.date||new Date().toISOString().slice(0,10);$("#time").value=e?.time||"";
+  $("#country").value=e?.country||"";$("#place").value=e?.place||"";$("#category").value=e?.category||"flight";
+  $("#booking").value=e?.booking||"";$("#link").value=e?.link||"";$("#notes").value=e?.notes||"";
+  retainedFileIds=(e?.files||[]).map(f=>f);listPending();els.entryDialog.showModal();
+}
+els.files.onchange=()=>{pendingFiles.push(...els.files.files);els.files.value="";listPending()};
+async function fileToObj(file){return {name:file.name,type:file.type||"application/octet-stream",data:await file.arrayBuffer()}}
+els.form.addEventListener("submit",async(ev)=>{
+  ev.preventDefault();
+  const id=$("#entryId").value||uuid();
+  const fresh=[];for(const f of pendingFiles) fresh.push(await fileToObj(f));
+  const e={id,title:$("#title").value.trim(),date:$("#date").value,time:$("#time").value,country:$("#country").value.trim(),place:$("#place").value.trim(),
+    category:$("#category").value,booking:$("#booking").value.trim(),link:$("#link").value.trim(),notes:$("#notes").value.trim(),files:[...retainedFileIds,...fresh],updatedAt:new Date().toISOString()};
+  await putEntry(e);entries=await getAll();els.entryDialog.close();render();toast("Gespeichert");
+});
+async function removeOne(id){if(!confirm("Diesen Eintrag wirklich löschen?"))return;await deleteEntry(id);entries=await getAll();render();toast("Gelöscht")}
+
+async function exportBackup(){
+  const data=await getAll();
+  const converted=[];
+  for(const e of data){
+    const files=[];
+    for(const f of (e.files||[])){
+      const bytes=new Uint8Array(f.data);
+      let binary=""; const chunk=0x8000;
+      for(let i=0;i<bytes.length;i+=chunk) binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));
+      files.push({name:f.name,type:f.type,data:btoa(binary)});
+    }
+    converted.push({...e,files});
+  }
+  const blob=new Blob([JSON.stringify({app:"TripSort",version:1,exportedAt:new Date().toISOString(),entries:converted},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`tripsort-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Backup exportiert");
+}
+async function importBackup(file){
+  const text=await file.text(), pack=JSON.parse(text); if(!pack.entries||!Array.isArray(pack.entries)) throw new Error("Ungültiges Backup");
+  for(const e of pack.entries){
+    const files=(e.files||[]).map(f=>{const bin=atob(f.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return {name:f.name,type:f.type,data:u.buffer}});
+    await putEntry({...e,files});
+  }
+  entries=await getAll();render();toast("Backup importiert");
+}
+$("#exportBtn").onclick=exportBackup;
+$("#importFile").onchange=async e=>{try{if(e.target.files[0])await importBackup(e.target.files[0])}catch(err){alert("Import fehlgeschlagen: "+err.message)}e.target.value=""};
+$("#clearBtn").onclick=async()=>{if(confirm("Wirklich ALLE lokalen TripSort-Daten löschen?")){await clearEntries();entries=[];render();els.settingsDialog.close();toast("Alle Daten gelöscht")}};
+
+$("#category").innerHTML=CATEGORIES.map(c=>`<option value="${c[0]}">${c[1]} ${c[2]}</option>`).join("");
+$("#addBtn").onclick=()=>openEntry();
+$("#settingsBtn").onclick=()=>els.settingsDialog.showModal();
+$("#closeEntry").onclick=$("#cancelEntry").onclick=()=>els.entryDialog.close();
+$("#closeSettings").onclick=()=>els.settingsDialog.close();
+els.search.oninput=render;els.countryFilter.onchange=()=>{els.placeFilter.value="";render()};els.placeFilter.onchange=render;
+
+(async()=>{
+  try{await openDB();entries=await getAll();render()}
+  catch(err){document.body.innerHTML="<p style='padding:24px'>Dein Browser konnte den lokalen Speicher nicht öffnen. Bitte Safari oder einen aktuellen Browser verwenden.</p>"}
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
+})();
+</script>
+</body>
+</html>
